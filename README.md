@@ -1,29 +1,33 @@
-# Plugin notifyMe for Dotclear 2
+# Plugin notifyMe pour Dotclear 2
 
 [![Release](https://img.shields.io/github/v/release/franck-paul/notifyMe)](https://github.com/franck-paul/notifyMe/releases)
 [![Date](https://img.shields.io/github/release-date/franck-paul/notifyMe)](https://github.com/franck-paul/notifyMe/releases)
 [![Issues](https://img.shields.io/github/issues/franck-paul/notifyMe)](https://github.com/franck-paul/notifyMe/issues)
 [![License](https://img.shields.io/github/license/franck-paul/notifyMe)](https://github.com/franck-paul/notifyMe/blob/main/LICENSE)
 
-![Notification sample](http://open-time.net/public/screenshots/2015/notify-me-display.jpg)
+## Présentation
 
-This plugin display notification in your admin' pages when new comments/trackbacks are posted on the currently selected blog, or if the currently edited post (or page) has been modified elsewhere (other browser, machine, user, …).
+Affiche dans le navigateur des notifications d’administration lorsqu’un nouveau commentaire ou rétrolien arrive, ou lorsqu’un billet ouvert est modifié ailleurs.
 
-![Plugin settings](http://open-time.net/public/screenshots/2015/notify-me-prefs.jpg)
+![Exemple de notification](http://open-time.net/public/screenshots/2015/notify-me-display.jpg)
 
-By default new comments are checked every 30 seconds and entries' modifications every 60 seconds. Note that spam comments/trackbacks do not fire any notification, neither your own comments or trackbacks. Theses intervals may be changed in "My preferences", tab "My options".
+Ce plugin affiche des notifications dans les pages d’administration lorsqu’un nouveau commentaire ou rétrolien est publié sur le blog sélectionné, ou lorsque le billet ou la page en cours d’édition est modifié ailleurs (autre navigateur, ordinateur, utilisateur, …).
 
-Each kind of notification may be disabled or enabled regardless the plugin is enabled or not.
+![Réglages du plugin](http://open-time.net/public/screenshots/2015/notify-me-prefs.jpg)
+
+Par défaut, les nouveaux commentaires sont vérifiés toutes les 30 secondes et les modifications des billets toutes les 60 secondes. Les commentaires et rétroliens indésirables ne déclenchent pas de notification, pas plus que vos propres commentaires et rétroliens. Ces intervalles se règlent dans « Mes préférences », onglet « Mes options ».
+
+Chaque type de notification peut être activé ou désactivé, indépendamment de l’activation du plugin.
 
 ## API
 
-How to display browser notification using this plugin.
+Comment afficher une notification du navigateur avec ce plugin.
 
-### in Javascript
+### En JavaScript
 
-## Legacy way
+## Méthode historique
 
-Load (if necessary) /js/notify.js, and call notifyBrowser(msg[,title]):
+Chargez `/js/notify.js` si nécessaire, puis appelez `notifyBrowser(msg[,title])` :
 
 ```html
 <script src="index.php?pf=NotifyMe/js/notify.js"></script>
@@ -32,7 +36,7 @@ Load (if necessary) /js/notify.js, and call notifyBrowser(msg[,title]):
 </script>
 ```
 
-## Using module
+## Utiliser le module
 
 ```html
 <script>
@@ -41,7 +45,7 @@ Load (if necessary) /js/notify.js, and call notifyBrowser(msg[,title]):
 </script>
 ```
 
-Or:
+Ou :
 
 ```html
 <script>
@@ -50,7 +54,7 @@ Or:
 </script>
 ```
 
-### in PHP
+### En PHP
 
 ```php
 #!php
@@ -58,10 +62,10 @@ use Dotclear\Plugin\notifyMe\Helper as NotifyMe;
 NotifyMe::NotifyBrowser(msg[,title]);
 ```
 
-## LICENCE
+## Licence
 
-GPL v2, fork and distribute it freely. You may pay me a 🍺 or even 🍻 if you find this plugin useful!
+GPL v2 : vous pouvez librement créer un fork et redistribuer ce plugin. Si vous le trouvez utile, vous pouvez aussi m’offrir une 🍺 ou même une 🍻 !
 
-## Known Issues
+## Problèmes connus
 
-- ⚡ autosave plugin will fire a notification at every save.
+- ⚡ Le plugin autosave déclenche une notification à chaque enregistrement.
