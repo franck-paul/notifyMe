@@ -1,5 +1,9 @@
 # Changelog
 
+## 9.1 — 2026-12-17
+
+- Wait for user interaction on errors (if catched) and warning notices
+
 ## 9.0 — 2026-11-08
 
 - DC 2.40+

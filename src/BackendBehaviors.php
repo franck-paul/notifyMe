@@ -11,12 +11,14 @@
  * @copyright Franck Paul contact@open-time.net
  * @copyright GPL-2.0 https://www.gnu.org/licenses/gpl-2.0.html
  */
+
 declare(strict_types=1);
 
 namespace Dotclear\Plugin\notifyMe;
 
 use Dotclear\App;
 use Dotclear\Core\Backend\Notice;
+use Dotclear\Core\Backend\Notices;
 use Dotclear\Helper\Html\Form\Checkbox;
 use Dotclear\Helper\Html\Form\Div;
 use Dotclear\Helper\Html\Form\Fieldset;
@@ -31,12 +33,17 @@ use Exception;
 
 class BackendBehaviors
 {
-    private static function notifyBrowser(string $message, string $title = 'Dotclear', bool $silent = false): string
-    {
+    private static function notifyBrowser(
+        string $message,
+        string $title = 'Dotclear',
+        bool $silent = false,
+        string $type = Notices::NOTICE_MESSAGE
+    ): string {
         return App::backend()->page()->jsJson('notify_me_msg_' . time(), [
             'message' => str_replace("\n", '. ', $message),
             'title'   => $title,
             'silent'  => $silent,
+            'type'    => $type,
         ]);
     }
 
@@ -46,7 +53,8 @@ class BackendBehaviors
     public static function adminPageNotificationError(ErrorInterface $error): string
     {
         $settings = My::prefs();
-        if ($settings->getBool('active', false)
+        if (
+            $settings->getBool('active', false)
             && $settings->getBool('system', false)
             && $settings->getBool('system_error', false)
             && $error->flag()
@@ -58,7 +66,7 @@ class BackendBehaviors
                 $message .= ($message === '' ? '' : ' – ') . $msg;
             }
 
-            return self::notifyBrowser($message, $title, false);
+            return self::notifyBrowser($message, $title, false, Notices::NOTICE_ERROR);
         }
 
         return '';
@@ -67,13 +75,15 @@ class BackendBehaviors
     public static function adminPageNotification(Notice $notice): string
     {
         $settings = My::prefs();
-        if ($settings->getBool('active', false)
+        if (
+            $settings->getBool('active', false)
             && $settings->getBool('system', false)
         ) {
             $type = [
                 'success' => '',
                 'warning' => __(' - warning'),
-                'error'   => __(' - error'), ];
+                'error'   => __(' - error'),
+            ];
 
             // Set notification title
             $title = sprintf(__('Dotclear : %s'), App::blog()->name());
@@ -87,7 +97,7 @@ class BackendBehaviors
                 }
             }
 
-            return self::notifyBrowser($notice->getMsg(), $title, $silent);
+            return self::notifyBrowser($notice->getMsg(), $title, $silent, $notice->getType());
         }
 
         return '';
@@ -138,80 +148,79 @@ class BackendBehaviors
         $current_post    = $settings->getInt('current_post', false);
 
         // Add fieldset for plugin options
-        echo
-        (new Fieldset('notify-me'))
-        ->legend((new Legend(__('Browser notifications'))))
-        ->fields([
-            (new Div())->class('two-boxes')
-                ->items([
-                    (new Para())
-                        ->items([
-                            (new Checkbox('notifyMe_active', $active))
-                                ->value(1)
-                                ->label((new Label(__('Display browser notification'), Label::INSIDE_TEXT_AFTER))),
-                        ]),
-                    (new Note())
-                        ->class('form-note')
-                        ->text(__('The notifications will have to be explicitly granted for the current session before displaying the first one.')),
-                    (new Para())
-                        ->items([
-                            (new Checkbox('notifyMe_wait', $wait))
-                                ->value(1)
-                                ->label((new Label(__('Wait for user interaction before closing notification'), Label::INSIDE_TEXT_AFTER))),
-                        ]),
-                ]),
-            (new Div())->class('two-boxes')
-                ->items([
-                    (new Para())
-                        ->items([
-                            (new Checkbox('notifyMe_system', $system))
-                                ->value(1)
-                                ->label((new Label(__('Replace Dotclear notifications'), Label::INSIDE_TEXT_AFTER))),
-                        ]),
-                    (new Para())
-                        ->items([
-                            (new Checkbox('notifyMe_system_error', $system_error))
-                                ->value(1)
-                                ->label((new Label(__('Including Dotclear errors'), Label::INSIDE_TEXT_AFTER))),
-                        ]),
-                ]),
-            (new Text(null, '<hr>')),
-            (new Text('h5', __('Notifications:'))),
-            (new Div())->class('two-boxes')
-                ->items([
-                    (new Para())
-                        ->items([
-                            (new Checkbox('notifyMe_new_comments_on', $new_comments_on))
-                                ->value(1)
-                                ->label((new Label(__('Check new comments'), Label::INSIDE_TEXT_AFTER))),
-                        ]),
-                    (new Note())
-                        ->class('form-note')
-                        ->text(__('Only new non-junk comments for the current blog will be checked, whatever is the moderation setting. Your own comments or trackbacks will be ignored.')),
-                    (new Para())
-                        ->items([
-                            (new Number('notifyMe_new_comments', 0, 3600, $new_comments))
-                                ->default(30)
-                                ->label((new Label(__('Check new comments every (in seconds, default: 30):'), Label::INSIDE_TEXT_BEFORE))),
-                        ]),
-                ]),
-            (new Div())->class('two-boxes')
-                ->items([
-                    (new Para())
-                        ->items([
-                            (new Checkbox('notifyMe_current_post_on', $current_post_on))
-                                ->value(1)
-                                ->label((new Label(__('Check current edited post'), Label::INSIDE_TEXT_AFTER))),
-                        ]),
-                    (new Para())
-                        ->items([
-                            (new Number('notifyMe_current_post', 0, 3600, $current_post))
-                                ->default(60)
-                                ->label((new Label(__('Check current edited post every (in seconds, default: 60):'), Label::INSIDE_TEXT_BEFORE))),
-                        ]),
-                ]),
-        ])
-        ->render();
+        echo (new Fieldset('notify-me'))
+            ->legend((new Legend(__('Browser notifications'))))
+            ->fields([
+                (new Div())->class('two-boxes')
+                    ->items([
+                        (new Para())
+                            ->items([
+                                (new Checkbox('notifyMe_active', $active))
+                                    ->value(1)
+                                    ->label((new Label(__('Display browser notification'), Label::INSIDE_TEXT_AFTER))),
+                            ]),
+                        (new Note())
+                            ->class('form-note')
+                            ->text(__('The notifications will have to be explicitly granted for the current session before displaying the first one.')),
+                        (new Para())
+                            ->items([
+                                (new Checkbox('notifyMe_wait', $wait))
+                                    ->value(1)
+                                    ->label((new Label(__('Wait for user interaction before closing notification'), Label::INSIDE_TEXT_AFTER))),
+                            ]),
+                    ]),
+                (new Div())->class('two-boxes')
+                    ->items([
+                        (new Para())
+                            ->items([
+                                (new Checkbox('notifyMe_system', $system))
+                                    ->value(1)
+                                    ->label((new Label(__('Replace Dotclear notifications'), Label::INSIDE_TEXT_AFTER))),
+                            ]),
+                        (new Para())
+                            ->items([
+                                (new Checkbox('notifyMe_system_error', $system_error))
+                                    ->value(1)
+                                    ->label((new Label(__('Including Dotclear errors'), Label::INSIDE_TEXT_AFTER))),
+                            ]),
+                    ]),
+                (new Text(null, '<hr>')),
+                (new Text('h5', __('Notifications:'))),
+                (new Div())->class('two-boxes')
+                    ->items([
+                        (new Para())
+                            ->items([
+                                (new Checkbox('notifyMe_new_comments_on', $new_comments_on))
+                                    ->value(1)
+                                    ->label((new Label(__('Check new comments'), Label::INSIDE_TEXT_AFTER))),
+                            ]),
+                        (new Note())
+                            ->class('form-note')
+                            ->text(__('Only new non-junk comments for the current blog will be checked, whatever is the moderation setting. Your own comments or trackbacks will be ignored.')),
+                        (new Para())
+                            ->items([
+                                (new Number('notifyMe_new_comments', 0, 3600, $new_comments))
+                                    ->default(30)
+                                    ->label((new Label(__('Check new comments every (in seconds, default: 30):'), Label::INSIDE_TEXT_BEFORE))),
+                            ]),
+                    ]),
+                (new Div())->class('two-boxes')
+                    ->items([
+                        (new Para())
+                            ->items([
+                                (new Checkbox('notifyMe_current_post_on', $current_post_on))
+                                    ->value(1)
+                                    ->label((new Label(__('Check current edited post'), Label::INSIDE_TEXT_AFTER))),
+                            ]),
+                        (new Para())
+                            ->items([
+                                (new Number('notifyMe_current_post', 0, 3600, $current_post))
+                                    ->default(60)
+                                    ->label((new Label(__('Check current edited post every (in seconds, default: 60):'), Label::INSIDE_TEXT_BEFORE))),
+                            ]),
+                    ]),
+            ])
+            ->render();
 
         return '';
     }
@@ -229,8 +238,8 @@ class BackendBehaviors
                 'title' => $title,
                 'wait'  => $settings->getBool('wait'),
             ]) .
-            My::jsLoad('notify.js') .
-            My::jsLoad('queue.js');
+                My::jsLoad('notify.js') .
+                My::jsLoad('queue.js');
 
             if ($settings->getBool('new_comments_on', false)) {
                 $sqlp = [
@@ -267,7 +276,7 @@ class BackendBehaviors
                     'check' => $interval * 1000,
                     'id'    => $last_comment_id,
                 ]) .
-                My::jsLoad('common.js');
+                    My::jsLoad('common.js');
             }
         }
 
@@ -278,7 +287,8 @@ class BackendBehaviors
     {
         $settings = My::prefs();
 
-        if ($settings->getBool('active', false)
+        if (
+            $settings->getBool('active', false)
             && $settings->getBool('current_post_on', false)
             && isset(App::backend()->post_id)
         ) {
@@ -306,13 +316,13 @@ class BackendBehaviors
             }
 
             return
-            App::backend()->page()->jsJson('notify_me_post', [
-                'check' => $interval * 1000,
-                'id'    => $post_id,
-                'hash'  => $hash,
-                'dt'    => $dt,
-            ]) .
-            My::jsLoad('post.js');
+                App::backend()->page()->jsJson('notify_me_post', [
+                    'check' => $interval * 1000,
+                    'id'    => $post_id,
+                    'hash'  => $hash,
+                    'dt'    => $dt,
+                ]) .
+                My::jsLoad('post.js');
         }
 
         return '';

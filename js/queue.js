@@ -4,11 +4,12 @@
 dotclear.notify_me = {
   queue: [],
   running: false,
-  add(msg, title = null, silent = false) {
+  add(msg, title = null, silent = false, wait = false) {
     dotclear.notify_me.queue.push({
       message: msg,
       title,
       silent,
+      wait
     });
   },
   check() {
@@ -22,11 +23,13 @@ dotclear.notify_me = {
     if (list.length) {
       for (const elt of list) {
         let id = elt.getAttribute('id');
-        if (id.match(/-data$/)) {
+        if (new RegExp(/-data$/).exec(id)) {
           id = elt.getAttribute('id').substring(0, id.length - 5);
           const msg = dotclear.getData(id);
           if (Object.keys(msg).length !== 0 && msg.constructor === Object) {
-            dotclear.notify_me.add(msg.message, msg.title || null, msg.silent || false);
+            // On warning or error, wait an Ack from user
+            const wait = ['error', 'warning'].includes(msg.type);
+            dotclear.notify_me.add(msg.message, msg.title || null, msg.silent || false, wait);
           }
         }
       }
@@ -34,12 +37,14 @@ dotclear.notify_me = {
     // Look for generic message
     const data = dotclear.getData('notify_me_msg');
     if (Object.keys(data).length !== 0 && data.constructor === Object) {
-      dotclear.notify_me.add(data.message, data.title || null, data.silent || false);
+      // On warning or error, wait an Ack from user
+      const wait = ['error', 'warning'].includes(msg.type);
+      dotclear.notify_me.add(data.message, data.title || null, data.silent || false, wait);
     }
     // Display notifications
     if (dotclear.notify_me.queue.length) {
       for (const elt of dotclear.notify_me.queue) {
-        notifyBrowser(elt.message, elt.title || null, elt.silent || false, dotclear.notify_me.config.wait);
+        notifyBrowser(elt.message, elt.title || null, elt.silent || false, elt.wait || dotclear.notify_me.config.wait);
       }
       dotclear.notify_me.queue = [];
     }
