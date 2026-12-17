@@ -18,9 +18,9 @@ if (isset($this) && is_object($this) && method_exists($this, 'registerModule') &
         'Browser notifications',
         'Display notifications in your web browser',
         'Franck Paul and contributors',
-        '9.0',
+        '9.1',
         [
-            'date'        => '2026-11-08T10:18:49+0100',
+            'date'        => '2026-12-17T11:53:25+0100',
             'requires'    => [['core', '2.40']],
             'permissions' => 'My',
             'type'        => 'plugin',
